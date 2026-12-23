@@ -1,25 +1,18 @@
 const express = require("express");
 const cors = require("cors");
-const { MongoClient } = require("mongodb");
 require("dotenv").config();
+const db = require("./config/db");
 
 const app = express();
 const port = process.env.PORT || 5000;
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db("bechedaw");
 
-app.use(cors());
+app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("Bechedaw server is running");
-});
-
+app.get("/", (req, res) => res.send("Bechedaw server is running"));
 app.get("/api/categories", async (req, res) => {
-  const result = await db.collection("categories").find().toArray();
-  res.send(result);
+  res.send(await db.collection("categories").find({ isActive: true }).toArray());
 });
+app.use("/api/listings", require("./modules/listing/listing.route"));
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+app.listen(port, () => console.log(`Server running on port ${port}`));
