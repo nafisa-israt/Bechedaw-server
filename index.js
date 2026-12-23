@@ -14,5 +14,9 @@ app.get("/api/categories", async (req, res) => {
   res.send(await db.collection("categories").find({ isActive: true }).toArray());
 });
 app.use("/api/listings", require("./modules/listing/listing.route"));
+app.use("/api/admin", require("./modules/admin/admin.route"));
+
+app.use("/api/orders", require("./modules/order/order.route"));
+app.use("/api/users", require("./modules/user/user.route"));
 
 app.listen(port, () => console.log(`Server running on port ${port}`));
