@@ -19,5 +19,6 @@ app.use("/api/admin", require("./modules/admin/admin.route"));
 app.use("/api/orders", require("./modules/order/order.route"));
 app.use("/api/ai", require("./modules/ai/ai.route"));
 app.use("/api/users", require("./modules/user/user.route"));
+app.use("/api/manage", require("./modules/manage/manage.route"));
 
 app.listen(port, () => console.log(`Server running on port ${port}`));
