@@ -28,7 +28,7 @@ router.get("/", async (req, res) => {
   }
   const sorts = { low: { price: 1 }, high: { price: -1 }, popular: { views: -1 }, newest: { createdAt: -1 } };
   const page = Math.max(parseInt(req.query.page) || 1, 1);
-  const limit = 9;
+  const limit =  9;
   const [data, total] = await Promise.all([
     listings.find(filter).sort(sorts[sort] || sorts.newest).skip((page - 1) * limit).limit(limit).toArray(),
     listings.countDocuments(filter),

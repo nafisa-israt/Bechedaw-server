@@ -4,6 +4,7 @@ require("dotenv").config();
 const db = require("./config/db");
 
 const app = express();
+app.set("trust proxy", 1);
 const port = process.env.PORT || 5000;
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
