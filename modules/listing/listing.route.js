@@ -67,7 +67,8 @@ router.post("/", verifyUser, sellerOnly, async (req, res) => {
 
   const result = await listings.insertOne({
     title: title.trim(), description: description.trim(), location: location.trim(),
-    price: Number(price), condition, images, categoryId: category._id,
+   price: Number(price), condition, images, categoryId: category._id,
+originalPrice: Number(req.body.originalPrice) || null, usedFor: String(req.body.usedFor || "").trim(),
     sellerId: req.user._id, status: "pending", isFeatured: false, views: 0,
     createdAt: new Date(), updatedAt: new Date(),
   });
