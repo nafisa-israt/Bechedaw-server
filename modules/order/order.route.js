@@ -97,8 +97,8 @@ router.post("/checkout", verifyUser, async (req, res) => {
           listingId: listing._id.toString(),
         },
         success_url:
-          `${clientUrl()}/payment/result/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${clientUrl()}/payment/result/failed`,
+          `${clientUrl()}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${clientUrl()}/payment/failed`,
       });
 
       await orders.updateOne(
@@ -180,9 +180,7 @@ router.get("/verify", async (req, res) => {
 
       if (paymentIntent) {
         await stripe.refunds.create({
-          payment_intent: paymentIntent,
-          idempotencyKey: `sold-out-${orderId}`,
-        });
+          payment_intent: paymentIntent }, { idempotencyKey: `sold-out-${orderId}` });
       }
 
       await orders.updateOne(
@@ -260,6 +258,10 @@ router.get("/", verifyUser, async (req, res) => {
       .filter((order) => order.paymentStatus === "paid")
       .reduce((sum, order) => sum + Number(order.amount || 0), 0);
 
+    if (as === "seller") {
+      const buyers = await db.collection("users").find({ _id: { $in: list.map((o) => o.buyerId) } }, { projection: { name: 1, email: 1 } }).toArray();
+      list.forEach((o) => { o.buyer = buyers.find((b) => b._id.equals(o.buyerId)); });
+    }
     res.send({ list, paid, total });
   } catch (error) {
     console.error("Orders load error:", error.message);
@@ -351,7 +353,7 @@ router.post("/:id/review", verifyUser, async (req, res) => {
     await reviews.insertOne({
       orderId,
       listingId: order.listingId,
-      buyerId: req.user._id,
+      reviewerId: req.user._id,
       sellerId: order.sellerId,
       rating,
       comment: comment.slice(0, 1000),
